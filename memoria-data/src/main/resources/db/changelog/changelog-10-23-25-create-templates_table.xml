@@ -18,7 +18,7 @@
       <column name="id" type="BIGINT" autoIncrement="true">
         <constraints primaryKey="true" nullable="false"/>
       </column>
-      <column name="template_id" type="uuid">
+      <column name="public_id" type="uuid">
         <constraints nullable="false" unique="true"/>
       </column>
       <column name="user_id" type="BIGINT">
@@ -47,12 +47,12 @@
       columnNames="user_id, name"
       constraintName="uq_templates_user_name"/>
 
-    <createIndex tableName="templates" indexName="idx_template_id">
-      <column name="template_id"/>
+    <createIndex tableName="templates" indexName="idx_template_public_id">
+      <column name="public_id"/>
     </createIndex>
 
     <rollback>
-      <dropIndex tableName="templates" indexName="idx_template_id"/>
+      <dropIndex tableName="templates" indexName="idx_template_public_id"/>
       <dropTable tableName="templates"/>
     </rollback>
   </changeSet>

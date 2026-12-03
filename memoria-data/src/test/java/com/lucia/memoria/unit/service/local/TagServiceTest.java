@@ -67,11 +67,11 @@ class TagServiceTest {
   void setUp() {
     userId = UUID.randomUUID();
     user = new User();
-    user.setUserId(userId);
+    user.setPublicId(userId);
 
     tagId = UUID.randomUUID();
     tag = new Tag();
-    tag.setTagId(tagId);
+    tag.setPublicId(tagId);
     tag.setName("Test Tag");
     tag.setColor("#FFFFFF");
     tag.setUser(user);
@@ -157,14 +157,14 @@ class TagServiceTest {
   @DisplayName("Should successfully delete a tag when it has no associated cards")
   void deleteTag_success_noCards() {
     // Arrange
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.of(tag));
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.of(tag));
     tag.setCards(Collections.emptySet()); // Ensure no cards are associated
 
     // Act
     assertDoesNotThrow(() -> tagService.deleteTag(tagId, false));
 
     // Assert
-    verify(tagRepository).findByTagId(tagId);
+    verify(tagRepository).findByPublicId(tagId);
     verify(tagRepository).delete(tag);
   }
 
@@ -172,14 +172,14 @@ class TagServiceTest {
   @DisplayName("Should throw NotFoundException when deleting a non-existent tag")
   void deleteTag_notFound_throwsNotFoundException() {
     // Arrange
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.empty());
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.empty());
 
     // Act & Assert
     NotFoundException thrown = assertThrows(NotFoundException.class,
         () -> tagService.deleteTag(tagId, false));
 
     assertEquals("Tag you are trying to delete does not exist", thrown.getMessage());
-    verify(tagRepository).findByTagId(tagId);
+    verify(tagRepository).findByPublicId(tagId);
     verify(tagRepository, never()).delete(any(Tag.class));
   }
 
@@ -190,7 +190,7 @@ class TagServiceTest {
     Set<Card> cards = new HashSet<>();
     cards.add(new Card());
     tag.setCards(cards);
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.of(tag));
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.of(tag));
 
     // Act & Assert
     ConflictWithDataException thrown = assertThrows(ConflictWithDataException.class,
@@ -198,7 +198,7 @@ class TagServiceTest {
 
     assertEquals("There are still cards with this tag! Are you sure you want to delete it?",
         thrown.getMessage());
-    verify(tagRepository).findByTagId(tagId);
+    verify(tagRepository).findByPublicId(tagId);
     verify(tagRepository, never()).delete(any(Tag.class));
   }
 
@@ -218,7 +218,7 @@ class TagServiceTest {
     cards.add(card2);
     tag.setCards(cards);
 
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.of(tag));
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.of(tag));
 
     // Act
     assertDoesNotThrow(() -> tagService.deleteTag(tagId, true));
@@ -226,7 +226,7 @@ class TagServiceTest {
     // Assert
     assertTrue(card1.getTags().isEmpty());
     assertTrue(card2.getTags().isEmpty());
-    verify(tagRepository).findByTagId(tagId);
+    verify(tagRepository).findByPublicId(tagId);
     verify(tagRepository).delete(tag);
   }
 
@@ -240,14 +240,14 @@ class TagServiceTest {
     // Arrange
     String newName = "New Tag Name";
     Tag updatedTag = new Tag();
-    updatedTag.setTagId(tagId);
+    updatedTag.setPublicId(tagId);
     updatedTag.setName(newName);
     updatedTag.setColor("#FFFFFF");
     updatedTag.setUser(user);
 
     TagResponseDTO updatedTagRequestDTO = new TagResponseDTO(tagId, newName, "#FFFFFF", OffsetDateTime.now().minusDays(2), OffsetDateTime.now());
 
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.of(tag));
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.of(tag));
     when(tagRepository.findByName(newName)).thenReturn(Optional.empty());
     when(tagRepository.save(any(Tag.class))).thenReturn(updatedTag);
     when(tagMapper.toDTO(updatedTag)).thenReturn(updatedTagRequestDTO);
@@ -258,7 +258,7 @@ class TagServiceTest {
     // Assert
     assertNotNull(result);
     assertEquals(newName, result.name());
-    verify(tagRepository).findByTagId(tagId);
+    verify(tagRepository).findByPublicId(tagId);
     verify(tagRepository).findByName(newName);
     verify(tagRepository).save(tag); // Ensure the original tag object is saved after modification
     verify(tagMapper).toDTO(updatedTag);
@@ -270,7 +270,7 @@ class TagServiceTest {
   void renameTag_success_nameSameCaseInsensitive() {
     // Arrange
     String newName = "test tag"; // Same name, different case
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.of(tag));
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.of(tag));
     when(tagMapper.toDTO(tag)).thenReturn(tagResponseDTO); // Should return original DTO
 
     // Act
@@ -279,7 +279,7 @@ class TagServiceTest {
     // Assert
     assertNotNull(result);
     assertEquals(tagResponseDTO.name(), result.name());
-    verify(tagRepository).findByTagId(tagId);
+    verify(tagRepository).findByPublicId(tagId);
     verify(tagRepository, never()).findByName(anyString()); // Should not check for duplicates
     verify(tagRepository, never()).save(any(Tag.class)); // Should not save
     verify(tagMapper).toDTO(tag);
@@ -290,14 +290,14 @@ class TagServiceTest {
   @DisplayName("Should throw NotFoundException when renaming a non-existent tag")
   void renameTag_notFound_throwsNotFoundException() {
     // Arrange
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.empty());
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.empty());
 
     // Act & Assert
     NotFoundException thrown = assertThrows(NotFoundException.class,
         () -> tagService.renameTag(tagId, "New Name"));
 
     assertEquals("Tag you are trying to rename does not exist", thrown.getMessage());
-    verify(tagRepository).findByTagId(tagId);
+    verify(tagRepository).findByPublicId(tagId);
     verify(tagRepository, never()).findByName(anyString());
     verify(tagRepository, never()).save(any(Tag.class));
   }
@@ -308,10 +308,10 @@ class TagServiceTest {
     // Arrange
     String newName = "Existing Tag";
     Tag existingTag = new Tag();
-    existingTag.setTagId(UUID.randomUUID());
+    existingTag.setPublicId(UUID.randomUUID());
     existingTag.setName(newName);
 
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.of(tag));
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.of(tag));
     when(tagRepository.findByName(newName)).thenReturn(Optional.of(existingTag));
 
     // Act & Assert
@@ -319,7 +319,7 @@ class TagServiceTest {
         () -> tagService.renameTag(tagId, newName));
 
     assertEquals("The tag with that name already exists", thrown.getMessage());
-    verify(tagRepository).findByTagId(tagId);
+    verify(tagRepository).findByPublicId(tagId);
     verify(tagRepository).findByName(newName);
     verify(tagRepository, never()).save(any(Tag.class));
   }
@@ -333,7 +333,7 @@ class TagServiceTest {
   @DisplayName("Should return Tag entity when it exists")
   void findTagEntityById_success() {
     // Arrange
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.of(tag));
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.of(tag));
 
     // Act
     Tag result = tagService.findTagEntityById(tagId);
@@ -347,7 +347,7 @@ class TagServiceTest {
   @DisplayName("Should throw NotFoundException when Tag entity does not exist")
   void findTagEntityById_notFound_throwsNotFoundException() {
     // Arrange
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.empty());
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.empty());
 
     // Act & Assert
     assertThrows(NotFoundException.class, () -> tagService.findTagEntityById(tagId));
@@ -364,7 +364,7 @@ class TagServiceTest {
     TagResponseDTO expectedDto = new TagResponseDTO(tagId, "testName", "testColor", OffsetDateTime.now().minusDays(3), OffsetDateTime.now());
 
     // Stub both the repository call (used internally) and the mapper
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.of(tag));
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.of(tag));
     when(tagMapper.toDTO(tag)).thenReturn(expectedDto);
 
     // Act
@@ -379,7 +379,7 @@ class TagServiceTest {
   @DisplayName("Should propagate NotFoundException when mapped method fails")
   void findByTagId_notFound_throwsNotFoundException() {
     // Arrange
-    when(tagRepository.findByTagId(tagId)).thenReturn(Optional.empty());
+    when(tagRepository.findByPublicId(tagId)).thenReturn(Optional.empty());
 
     // Act & Assert
     assertThrows(NotFoundException.class, () -> tagService.findByTagId(tagId));

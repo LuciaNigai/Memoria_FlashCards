@@ -44,7 +44,7 @@ public class TemplateService {
     }
 
     Template template = new Template();
-    template.setTemplateId(UUID.randomUUID());
+    template.setPublicId(UUID.randomUUID());
     template.setName(templateRequestDTO.getName());
     template.setOwner(owner);
 
@@ -61,7 +61,7 @@ public class TemplateService {
   }
 
   public Template getTemplateEntityById(UUID templateId) {
-    return templateRepository.findByTemplateId(templateId)
+    return templateRepository.findByPublicId(templateId)
         .orElseThrow(() -> new NotFoundException("Template Not found"));
   }
 
@@ -86,7 +86,7 @@ public class TemplateService {
           "Template cannot be deleted. There are still cards that use that template.");
     }
 
-    Template template = templateRepository.findTemplateByTemplateIdWithFields(templateId)
+    Template template = templateRepository.findTemplateByPublicIdWithFields(templateId)
         .orElseThrow(
             () -> new NotFoundException("Template you are trying to delete does not exist"));
 
@@ -94,18 +94,18 @@ public class TemplateService {
   }
 
   private User findUserOrThrow(UUID userId) {
-    return userRepository.findByUserId(userId)
+    return userRepository.findByPublicId(userId)
         .orElseThrow(() -> new IllegalArgumentException("User not found"));
   }
 
   private boolean isTemplateInUse(UUID templateId) {
-    return cardRepository.countByTemplateTemplateId(templateId) > 0;
+    return cardRepository.countByTemplatePublicId(templateId) > 0;
   }
 
 
   private void addTemplateField(TemplateFieldRequestDTO templateFieldRequestDTO, Template template) {
     TemplateField templateField = templateFieldMapper.toEntity(templateFieldRequestDTO);
-    templateField.setTemplateFieldId(UUID.randomUUID());
+    templateField.setPublicId(UUID.randomUUID());
     template.addField(templateField);
   }
 }

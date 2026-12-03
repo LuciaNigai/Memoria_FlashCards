@@ -58,7 +58,7 @@ public class CardService {
 
     // 3. Process fields
     Map<UUID, TemplateField> templateFields = template.getFields().stream()
-        .collect(Collectors.toMap(TemplateField::getTemplateFieldId, Function.identity()));
+        .collect(Collectors.toMap(TemplateField::getPublicId, Function.identity()));
 
     List<FieldRequestDTO> fieldDTOs = Optional.ofNullable(cardDTO.getFields())
         .orElse(Collections.emptyList());
@@ -85,16 +85,16 @@ public class CardService {
   @Transactional
   public CardResponseDTO updateCard(UUID cardId, CardRequestDTO cardDTO, boolean saveDuplicates) {
     // 1. Fetch
-    Card card = cardRepository.findByCardIdWithFieldsAndFieldTemplates(cardId)
+    Card card = cardRepository.findByPublicIdWithFieldsAndFieldTemplates(cardId)
         .orElseThrow(() -> new NotFoundException("Card not found"));
 
     // 2. Prepare context (Getting the valid template fields)
     Map<UUID, TemplateField> templateFields = card.getTemplate().getFields().stream()
-        .collect(Collectors.toMap(TemplateField::getTemplateFieldId, Function.identity()));
+        .collect(Collectors.toMap(TemplateField::getPublicId, Function.identity()));
 
     // 3. Cross-cutting concern (Duplicate check)
     cardDTO.getFields().forEach(dto ->
-        cardValidator.validateDuplicates(dto, saveDuplicates, card.getCardId(), FieldRole.FRONT));
+        cardValidator.validateDuplicates(dto, saveDuplicates, card.getPublicId(), FieldRole.FRONT));
 
     // 4. Delegation (The "tell, don't ask" principle)
     card.syncFields(cardDTO.getFields(), templateFields);
@@ -108,7 +108,7 @@ public class CardService {
 
   @Transactional(readOnly = true)
   public CardResponseDTO getCardById(UUID cardId) {
-    Card card = cardRepository.findByCardIdWithFieldsAndFieldTemplates(cardId)
+    Card card = cardRepository.findByPublicIdWithFieldsAndFieldTemplates(cardId)
         .orElseThrow(() -> new NotFoundException("Invalid card ID provided."));
 
     // 1. Map basic info (cardId, deckId, templateId)
@@ -134,14 +134,14 @@ public class CardService {
 
   @Transactional
   public void deleteCard(UUID cardId) {
-    Card card = cardRepository.findByCardId(cardId)
+    Card card = cardRepository.findByPublicId(cardId)
         .orElseThrow(() -> new NotFoundException("The card not found"));
     cardRepository.delete(card);
   }
 
   @Transactional
   public void attachTag(UUID cardId, UUID tagId) {
-    Card card = cardRepository.findByCardId(cardId).
+    Card card = cardRepository.findByPublicId(cardId).
         orElseThrow(() -> new NotFoundException("The card not found"));
     Tag tag = tagService.findTagEntityById(tagId);
     card.addTag(tag);
@@ -151,7 +151,7 @@ public class CardService {
   private List<FieldResponseDTO> buildFullFields(Card card, List<TemplateField> templateFields) {
     return templateFields.stream()
         .map(templateField -> {
-          Field field = card.getFieldByTemplateId(templateField.getTemplateFieldId()).orElse(null);
+          Field field = card.getFieldByTemplateId(templateField.getPublicId()).orElse(null);
           return convertOrCreateBlankFieldDTO(templateField, field);
         }).toList();
   }

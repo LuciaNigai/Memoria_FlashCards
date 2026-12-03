@@ -35,7 +35,7 @@ public class TagService {
     checkForDuplicates(normalizedName);
 
     Tag tag = new Tag();
-    tag.setTagId(UUID.randomUUID());
+    tag.setPublicId(UUID.randomUUID());
     tag.setUser(user);
     tag.setName(normalizedName);
     tag.setColor(tagRequestDTO.color());
@@ -53,7 +53,7 @@ public class TagService {
 
   @Transactional
   public void deleteTag(UUID tagId, boolean force) {
-    Tag tag = tagRepository.findByTagId(tagId)
+    Tag tag = tagRepository.findByPublicId(tagId)
         .orElseThrow(() -> new NotFoundException("Tag you are trying to delete does not exist"));
     Set<Card> cards = tag.getCards();
     if (!cards.isEmpty()) {
@@ -70,7 +70,7 @@ public class TagService {
 
   @Transactional
   public TagResponseDTO renameTag(UUID tagId, String name) {
-    Tag tag = tagRepository.findByTagId(tagId)
+    Tag tag = tagRepository.findByPublicId(tagId)
         .orElseThrow(() -> new NotFoundException("Tag you are trying to rename does not exist"));
     String normalizedName = name.trim();
     if (!tag.getName().equalsIgnoreCase(normalizedName)) {
@@ -89,7 +89,7 @@ public class TagService {
 
 
   public Tag findTagEntityById(UUID tagId)  {
-    return tagRepository.findByTagId(tagId)
+    return tagRepository.findByPublicId(tagId)
         .orElseThrow(() -> new NotFoundException("Tag not found."));
   }
 

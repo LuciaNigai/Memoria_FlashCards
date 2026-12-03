@@ -9,7 +9,7 @@ import org.mapstruct.Mapping;
 @Mapper
 public interface TemplateFieldMapper {
 
-  @Mapping(target = "id", source = "templateFieldId")
+  @Mapping(target = "id", source = "publicId")
   TemplateFieldResponseDTO toDTO(TemplateField templateField);
 
   @Mapping(target = "id", ignore = true)

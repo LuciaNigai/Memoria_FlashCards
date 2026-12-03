@@ -9,11 +9,11 @@ import org.mapstruct.Mapping;
 @Mapper
 public interface DeckMapper {
 
-  @Mapping(target = "userId", source = "user.userId")
-  @Mapping(target = "id", source = "deckId")
+  @Mapping(target = "userId", source = "user.publicId")
+  @Mapping(target = "id", source = "publicId")
   DeckResponseDTO toDTO(Deck deck);
 
-  @Mapping(target = "userId", source = "user.userId")
-  @Mapping(target = "id", source = "deckId")
+  @Mapping(target = "userId", source = "user.publicId")
+  @Mapping(target = "id", source = "publicId")
   DeckRequestDTO toMinimalDTO(Deck deck);
 }

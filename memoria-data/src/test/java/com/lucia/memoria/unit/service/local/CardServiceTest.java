@@ -100,10 +100,10 @@ class CardServiceTest {
     template.setFields(new ArrayList<>());
 
     tag = new Tag();
-    tag.setTagId(tagId);
+    tag.setPublicId(tagId);
     
     card = new Card(deck, template);
-    card.setCardId(cardId);
+    card.setPublicId(cardId);
 
     cardRequestDTO = new CardRequestDTO();
     cardRequestDTO.setDeckId(deckId);
@@ -126,7 +126,7 @@ class CardServiceTest {
     // Arrange
     UUID templateFieldId = UUID.randomUUID();
     TemplateField tf = new TemplateField();
-    tf.setTemplateFieldId(templateFieldId);
+    tf.setPublicId(templateFieldId);
     tf.setFieldRole(FieldRole.FRONT);
     template.getFields().add(tf);
 
@@ -194,7 +194,7 @@ class CardServiceTest {
   @DisplayName("Should successfully update a card")
   void updateCard_success() {
     // Arrange
-    when(cardRepository.findByCardIdWithFieldsAndFieldTemplates(cardId)).thenReturn(Optional.of(card));
+    when(cardRepository.findByPublicIdWithFieldsAndFieldTemplates(cardId)).thenReturn(Optional.of(card));
     when(cardRepository.save(any(Card.class))).thenReturn(card);
     when(cardMapper.toResponseDTO(card)).thenReturn(cardResponseDTO);
 
@@ -211,7 +211,7 @@ class CardServiceTest {
   void updateCard_noFields_success() {
     // Arrange
     cardRequestDTO.setFields(new ArrayList<>());
-    when(cardRepository.findByCardIdWithFieldsAndFieldTemplates(cardId)).thenReturn(Optional.of(card));
+    when(cardRepository.findByPublicIdWithFieldsAndFieldTemplates(cardId)).thenReturn(Optional.of(card));
     when(cardRepository.save(any(Card.class))).thenReturn(card);
     when(cardMapper.toResponseDTO(card)).thenReturn(cardResponseDTO);
 
@@ -233,10 +233,10 @@ class CardServiceTest {
     // Arrange
     UUID templateFieldId = UUID.randomUUID();
     TemplateField tf = new TemplateField();
-    tf.setTemplateFieldId(templateFieldId);
+    tf.setPublicId(templateFieldId);
     template.getFields().add(tf);
 
-    when(cardRepository.findByCardIdWithFieldsAndFieldTemplates(cardId)).thenReturn(Optional.of(card));
+    when(cardRepository.findByPublicIdWithFieldsAndFieldTemplates(cardId)).thenReturn(Optional.of(card));
     when(cardMapper.toResponseDTO(card)).thenReturn(cardResponseDTO);
     when(templateFieldMapper.toDTO(tf)).thenReturn(new TemplateFieldResponseDTO());
 
@@ -247,7 +247,7 @@ class CardServiceTest {
     assertNotNull(result);
     assertNotNull(result.getFields());
     assertEquals(1, result.getFields().size());
-    verify(cardRepository).findByCardIdWithFieldsAndFieldTemplates(cardId);
+    verify(cardRepository).findByPublicIdWithFieldsAndFieldTemplates(cardId);
   }
 
   @Test
@@ -256,14 +256,14 @@ class CardServiceTest {
     // Arrange
     UUID templateFieldId = UUID.randomUUID();
     TemplateField tf = new TemplateField();
-    tf.setTemplateFieldId(templateFieldId);
+    tf.setPublicId(templateFieldId);
     template.getFields().add(tf);
 
     Field field = new Field();
     field.setTemplateField(tf);
     card.getFields().add(field);
 
-    when(cardRepository.findByCardIdWithFieldsAndFieldTemplates(cardId)).thenReturn(Optional.of(card));
+    when(cardRepository.findByPublicIdWithFieldsAndFieldTemplates(cardId)).thenReturn(Optional.of(card));
     when(cardMapper.toResponseDTO(card)).thenReturn(cardResponseDTO);
     
     FieldResponseDTO fieldDto = new FieldResponseDTO();
@@ -282,7 +282,7 @@ class CardServiceTest {
   @DisplayName("Should throw NotFoundException when card ID is not found")
   void getCardById_notFound_throwsNotFoundException() {
     // Arrange
-    when(cardRepository.findByCardIdWithFieldsAndFieldTemplates(cardId)).thenReturn(Optional.empty());
+    when(cardRepository.findByPublicIdWithFieldsAndFieldTemplates(cardId)).thenReturn(Optional.empty());
 
     // Act & Assert
     assertThrows(NotFoundException.class, () -> cardService.getCardById(cardId));
@@ -320,7 +320,7 @@ class CardServiceTest {
   @DisplayName("Should successfully delete a card")
   void deleteCard_success() {
     // Arrange
-    when(cardRepository.findByCardId(cardId)).thenReturn(Optional.of(card));
+    when(cardRepository.findByPublicId(cardId)).thenReturn(Optional.of(card));
 
     // Act
     cardService.deleteCard(cardId);
@@ -333,7 +333,7 @@ class CardServiceTest {
   @DisplayName("Should throw NotFoundException when deleting a non-existent card")
   void deleteCard_notFound_throwsException() {
     // Arrange
-    when(cardRepository.findByCardId(cardId)).thenReturn(Optional.empty());
+    when(cardRepository.findByPublicId(cardId)).thenReturn(Optional.empty());
 
     // Act & Assert
     assertThrows(NotFoundException.class, () -> cardService.deleteCard(cardId));
@@ -347,7 +347,7 @@ class CardServiceTest {
   @DisplayName("Should attach a tag to a card")
   void attachTagToCard_success() {
     //Arrange
-    when(cardRepository.findByCardId(cardId)).thenReturn(Optional.of(card));
+    when(cardRepository.findByPublicId(cardId)).thenReturn(Optional.of(card));
     when(tagService.findTagEntityById(tagId)).thenReturn(tag);
 
     // Act
@@ -361,7 +361,7 @@ class CardServiceTest {
   @DisplayName("Should throw not found exception when card does not exist.")
   void attachTag_cardNotFound_throwsNotFoundException() {
     // Arrange
-    when(cardRepository.findByCardId(cardId)).thenReturn(Optional.empty());
+    when(cardRepository.findByPublicId(cardId)).thenReturn(Optional.empty());
 
     // Act
     assertThrows(NotFoundException.class, () -> cardService.attachTag(cardId, tagId));
@@ -375,7 +375,7 @@ class CardServiceTest {
   @DisplayName(("Should throw not found exception when tag does not exist."))
   void attachTag_tagNotFound_throwsNotFoundException() {
     // Arrange
-    when(cardRepository.findByCardId(cardId)).thenReturn(Optional.of(card));
+    when(cardRepository.findByPublicId(cardId)).thenReturn(Optional.of(card));
     when(tagService.findTagEntityById(tagId))
         .thenThrow(new NotFoundException("Tag not found"));
 

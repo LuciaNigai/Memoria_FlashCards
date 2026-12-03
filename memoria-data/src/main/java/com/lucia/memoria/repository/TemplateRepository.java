@@ -13,16 +13,16 @@ public interface TemplateRepository extends JpaRepository<Template, Long> {
 
   Optional<Template> findByNameAndOwner(String name, User owner);
 
-  Optional<Template> findByTemplateId(UUID templateId);
+  Optional<Template> findByPublicId(UUID publicId);
 
   List<Template> findAllByOwner(User owner);
 
   @Query("""
           SELECT t FROM Template t
           JOIN FETCH t.fields
-          WHERE t.templateId = :templateId
+          WHERE t.publicId = :publicId
       """)
-  Optional<Template> findTemplateByTemplateIdWithFields(@Param("templateId") UUID templateId);
+  Optional<Template> findTemplateByPublicIdWithFields(@Param("publicId") UUID publicId);
 
   @Query("""
           SELECT t FROM Template t

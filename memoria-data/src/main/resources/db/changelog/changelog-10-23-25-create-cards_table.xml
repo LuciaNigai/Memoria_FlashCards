@@ -16,7 +16,7 @@
       <column name="id" type="BIGINT" autoIncrement="true">
         <constraints primaryKey="true" nullable="false"/>
       </column>
-      <column name="card_id" type="uuid">
+      <column name="public_id" type="uuid">
         <constraints nullable="false" unique="true"/>
       </column>
       <column name="deck_id" type="BIGINT">
@@ -49,12 +49,12 @@
       referencedColumnNames="id"
       onDelete="CASCADE"/>
 
-    <createIndex tableName="cards" indexName="idx_card_id">
-      <column name="card_id"/>
+    <createIndex tableName="cards" indexName="idx_card_public_id">
+      <column name="public_id"/>
     </createIndex>
 
     <rollback>
-      <dropIndex tableName="cards" indexName="idx_card_id"/>
+      <dropIndex tableName="cards" indexName="idx_card_public_id"/>
       <dropTable tableName="cards"/>
     </rollback>
 

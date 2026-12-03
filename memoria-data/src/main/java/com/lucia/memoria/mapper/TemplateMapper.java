@@ -9,8 +9,8 @@ import org.mapstruct.Mapping;
 @Mapper(uses = TemplateFieldMapper.class)
 public interface TemplateMapper {
 
-  @Mapping(target = "ownerId", source = "owner.userId")
-  @Mapping(target = "id", source = "templateId")
+  @Mapping(target = "ownerId", source = "owner.publicId")
+  @Mapping(target = "id", source = "publicId")
   TemplateResponseDTO toDTO(Template template);
 
   List<TemplateResponseDTO> toDTOList(List<Template> templateList);

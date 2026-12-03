@@ -23,8 +23,8 @@ import lombok.Setter;
 @Table(name = "users")
 public class User extends BaseEntity{
 
-  @Column(name = "user_id", nullable = false, unique = true, updatable = false)
-  private UUID userId = UUID.randomUUID();
+  @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+  private UUID publicId = UUID.randomUUID();
 
   @Column(name = "username", nullable = false)
   private String username;

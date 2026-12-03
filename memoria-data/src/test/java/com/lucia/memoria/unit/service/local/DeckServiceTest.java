@@ -8,7 +8,6 @@ import static org.mockito.Mockito.anyList;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.argThat;
 import static org.mockito.Mockito.eq;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -21,6 +20,7 @@ import com.lucia.memoria.model.Deck;
 import com.lucia.memoria.model.User;
 import com.lucia.memoria.repository.CardRepository;
 import com.lucia.memoria.repository.DeckRepository;
+import com.lucia.memoria.repository.UserRepository;
 import com.lucia.memoria.service.local.DeckService;
 import com.lucia.memoria.service.local.UserService;
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ class DeckServiceTest {
   @Mock
   private CardRepository cardRepository;
   @Mock
-  private UserService userService;
+  private UserRepository userRepository;
   @Mock
   private DeckMapper deckMapper;
 
@@ -62,11 +62,11 @@ class DeckServiceTest {
   void setUp() {
     userId = UUID.randomUUID();
     user = new User();
-    user.setUserId(userId);
+    user.setPublicId(userId);
 
     deckId = UUID.randomUUID();
     deck = new Deck();
-    deck.setDeckId(deckId);
+    deck.setPublicId(deckId);
     deck.setName("Test Deck");
     deck.setUser(user);
     deck.setPath("Test Deck");
@@ -86,7 +86,7 @@ class DeckServiceTest {
   @DisplayName("Should successfully create a root deck")
   void createDeck_success_root() {
     // Arrange
-    when(userService.getUserEntityById(userId)).thenReturn(user);
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.ofNullable(user));
     when(deckRepository.findByPathAndUser(anyString(), eq(user))).thenReturn(Optional.empty());
     when(deckRepository.save(any(Deck.class))).thenReturn(deck);
     when(deckMapper.toDTO(deck)).thenReturn(deckResponseDTO);
@@ -109,7 +109,7 @@ class DeckServiceTest {
     parent.setPath("Parent");
     parent.setAccessLevel(AccessLevel.PRIVATE);
 
-    when(userService.getUserEntityById(userId)).thenReturn(user);
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.ofNullable(user));
     when(deckRepository.findByPath("Parent")).thenReturn(Optional.of(parent));
     when(deckRepository.save(any(Deck.class))).thenReturn(deck);
     when(deckMapper.toDTO(deck)).thenReturn(deckResponseDTO);
@@ -126,7 +126,7 @@ class DeckServiceTest {
   void getDecksByUserId_hierarchical_success() {
     // Arrange
     Deck child = new Deck();
-    child.setDeckId(UUID.randomUUID());
+    child.setPublicId(UUID.randomUUID());
     child.setName("Child");
     child.setPath("Parent::Child");
     
@@ -138,8 +138,8 @@ class DeckServiceTest {
     childDto.setPath("Parent::Child");
     childDto.setChildDecks(new ArrayList<>());
 
-    when(userService.getUserEntityById(userId)).thenReturn(user);
     when(deckRepository.findAllByUser(user)).thenReturn(List.of(deck, child));
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.ofNullable(user));
     
     // Simulate mapping by paths
     deck.setPath("Parent"); // Change path for root test
@@ -160,7 +160,7 @@ class DeckServiceTest {
     // Arrange
     Deck childDeck = new Deck();
     deck.setPath(deck.getPath()+"::childDeck");
-    when(deckRepository.findByDeckId(deckId)).thenReturn(Optional.ofNullable(deck));
+    when(deckRepository.findByPublicId(deckId)).thenReturn(Optional.ofNullable(deck));
     when(deckRepository.findSubtreeByPath(anyString())).thenReturn(List.of(childDeck));
 
     // Act
@@ -174,7 +174,7 @@ class DeckServiceTest {
   @DisplayName("Should throw ConflictWithDataException when deleting a deck with cards without force flag")
   void deleteDeck_withCards_noForce_throwsException() {
     // Arrange
-    when(deckRepository.findByDeckId(deckId)).thenReturn(Optional.ofNullable(deck));
+    when(deckRepository.findByPublicId(deckId)).thenReturn(Optional.ofNullable(deck));
     when(cardRepository.countCardsInSubtree(anyString())).thenReturn(2L);
 
     // Act & Assert
@@ -185,7 +185,7 @@ class DeckServiceTest {
   @DisplayName("Should successfully rename a deck and update its path")
   void renameDeck_success() {
     // Arrange
-    when(deckRepository.findByDeckId(deckId)).thenReturn(Optional.of(deck));
+    when(deckRepository.findByPublicId(deckId)).thenReturn(Optional.of(deck));
     when(deckRepository.save(any(Deck.class))).thenReturn(deck);
     when(deckMapper.toDTO(deck)).thenReturn(deckResponseDTO);
 

@@ -9,9 +9,9 @@ import org.mapstruct.Mapping;
 @Mapper(uses = TemplateFieldMapper.class)
 public interface FieldMapper {
 
-  @Mapping(target = "id", source = "fieldId")
+  @Mapping(target = "id", source = "publicId")
   FieldResponseDTO toDTO(Field field);
 
-  @Mapping(target = "templateFieldId", source = "templateField.templateFieldId")
+  @Mapping(target = "templateFieldId", source = "templateField.publicId")
   FieldRequestDTO toMinimalDTO(Field field);
 }

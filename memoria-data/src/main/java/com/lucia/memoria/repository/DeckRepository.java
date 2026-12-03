@@ -20,16 +20,16 @@ public interface DeckRepository extends JpaRepository<Deck, Long> {
 
   List<Deck> findAllByUser(User user);
 
-  Optional<Deck> findByDeckId(UUID deckId);
+  Optional<Deck> findByPublicId(UUID publicId);
 
   Optional<Deck> findByName(String name);
 
   @Query("""
       SELECT d FROM Deck d 
       LEFT JOIN FETCH d.cards 
-      WHERE d.deckId = :deckId
+      WHERE d.publicId = :publicId
       """)
-  Optional<Deck> findByDeckIdWithCards(@Param("deckId") UUID deckId);
+  Optional<Deck> findByPublicIdWithCards(@Param("publicId") UUID publicId);
 
   List<Deck> findAllByParentDeck(Deck parentDeck);
 

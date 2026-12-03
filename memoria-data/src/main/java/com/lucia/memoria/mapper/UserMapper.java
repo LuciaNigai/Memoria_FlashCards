@@ -11,6 +11,6 @@ public interface UserMapper {
   @Mapping(target = "id", ignore = true)
   User toEntity(UserDTO userDTO);
 
-  @Mapping(target = "id", source = "userId")
+  @Mapping(target = "id", source = "publicId")
   UserDTO toDTO(User user);
 }

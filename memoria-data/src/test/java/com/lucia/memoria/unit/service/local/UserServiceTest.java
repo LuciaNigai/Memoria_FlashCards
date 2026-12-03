@@ -9,6 +9,8 @@ import com.lucia.memoria.mapper.UserMapper;
 import com.lucia.memoria.model.User;
 import com.lucia.memoria.repository.DeckRepository;
 import com.lucia.memoria.repository.UserRepository;
+import com.lucia.memoria.service.local.DeckService;
+import com.lucia.memoria.service.local.TemplateService;
 import com.lucia.memoria.service.local.UserService;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +36,12 @@ class UserServiceTest {
   @Mock
   private UserMapper userMapper;
 
+  @Mock
+  private DeckService deckService;
+
+  @Mock
+  private TemplateService templateService;
+
   @InjectMocks
   private UserService userService;
 
@@ -45,7 +53,7 @@ class UserServiceTest {
   void setUp() {
     userId = UUID.randomUUID();
     user = new User();
-    user.setUserId(userId);
+    user.setPublicId(userId);
     user.setUsername("testuser");
 
     userDTO = new UserDTO();
@@ -74,7 +82,7 @@ class UserServiceTest {
   @DisplayName("Should successfully retrieve a user by ID")
   void getUserById_success() {
     // Arrange
-    when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.of(user));
     when(userMapper.toDTO(user)).thenReturn(userDTO);
 
     // Act
@@ -89,7 +97,7 @@ class UserServiceTest {
   @DisplayName("Should throw IllegalArgumentException when user ID is not found")
   void getUserById_notFound_throwsException() {
     // Arrange
-    when(userRepository.findByUserId(userId)).thenReturn(Optional.empty());
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.empty());
 
     // Act & Assert
     assertThrows(IllegalArgumentException.class, () -> userService.getUserById(userId));
@@ -113,7 +121,7 @@ class UserServiceTest {
   @DisplayName("Should successfully delete a user when they have no decks")
   void deleteUser_success_noDecks() {
     // Arrange
-    when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.of(user));
     when(deckRepository.existsByUser(user)).thenReturn(false);
 
     // Act
@@ -127,7 +135,7 @@ class UserServiceTest {
   @DisplayName("Should throw ConflictWithDataException when deleting user with decks without force flag")
   void deleteUser_withDecks_noForce_throwsConflict() {
     // Arrange
-    when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.of(user));
     when(deckRepository.existsByUser(user)).thenReturn(true);
 
     // Act & Assert
@@ -139,7 +147,7 @@ class UserServiceTest {
   @DisplayName("Should successfully delete user even with decks when force flag is true")
   void deleteUser_withDecks_forceTrue_success() {
     // Arrange
-    when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.of(user));
 
     // Act
     userService.deleteUser(userId, true);

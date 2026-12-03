@@ -18,7 +18,7 @@
       <column name="id" type="BIGINT" autoIncrement="true">
         <constraints primaryKey="true" nullable="false"/>
       </column>
-      <column name="field_id" type="uuid">
+      <column name="public_id" type="uuid">
         <constraints nullable="false" unique="true"/>
       </column>
       <column name="content" type="VARCHAR(10000)">
@@ -53,12 +53,12 @@
       referencedColumnNames="id"
       onDelete="CASCADE"/>
 
-    <createIndex tableName="fields" indexName="idx_field_id">
-      <column name="field_id"/>
+    <createIndex tableName="fields" indexName="idx_field_public_id">
+      <column name="public_id"/>
     </createIndex>
 
     <rollback>
-      <dropIndex tableName="fields" indexName="idx_field_id"/>
+      <dropIndex tableName="fields" indexName="idx_field_public_id"/>
       <dropTable tableName="fields"/>
     </rollback>
 

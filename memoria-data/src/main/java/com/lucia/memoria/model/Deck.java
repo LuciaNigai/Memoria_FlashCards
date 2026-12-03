@@ -28,8 +28,8 @@ import org.apache.commons.lang3.StringUtils;
 @Table(name = "decks")
 public class Deck extends BaseEntity{
 
-  @Column(name = "deck_id", nullable = false, unique = true, updatable = false)
-  private UUID deckId = UUID.randomUUID();
+  @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+  private UUID publicId = UUID.randomUUID();
 
   @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "user_id", nullable = false, referencedColumnName = "id")
@@ -53,7 +53,7 @@ public class Deck extends BaseEntity{
 
   public Deck(User user, String name, AccessLevel accessLevel, Deck parentDeck,
       String path) {
-    this.deckId = UUID.randomUUID();
+    this.publicId = UUID.randomUUID();
     this.user = user;
     this.name = name;
     this.accessLevel = accessLevel;

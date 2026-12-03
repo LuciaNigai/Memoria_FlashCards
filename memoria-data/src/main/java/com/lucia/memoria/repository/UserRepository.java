@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
-  Optional<User> findByUserId(UUID uuid);
+  Optional<User> findByPublicId(UUID publicId);
 }

@@ -11,15 +11,15 @@ import org.mapstruct.Mapping;
 @Mapper(uses = {FieldMapper.class})
 public interface CardMapper {
 
-  @Mapping(target = "templateId", source = "template.templateId")
-  @Mapping(target = "deckId", source = "deck.deckId")
-  @Mapping(target = "id", source = "cardId")
+  @Mapping(target = "templateId", source = "template.publicId")
+  @Mapping(target = "deckId", source = "deck.publicId")
+  @Mapping(target = "id", source = "publicId")
   CardRequestDTO toRequestDTO(Card card);
 
   List<CardRequestDTO> toRequestDTOList(List<Card> cards);
 
-  @Mapping(target = "templateId", source = "template.templateId")
-  @Mapping(target = "deckId", source = "deck.deckId")
-  @Mapping(target = "id", source = "cardId")
+  @Mapping(target = "templateId", source = "template.publicId")
+  @Mapping(target = "deckId", source = "deck.publicId")
+  @Mapping(target = "id", source = "publicId")
   CardResponseDTO toResponseDTO(Card card);
 }

@@ -9,7 +9,7 @@ import org.mapstruct.Mapping;
 @Mapper
 public interface TagMapper {
 
-  @Mapping(target = "id", source = "tagId")
+  @Mapping(target = "id", source = "publicId")
   TagResponseDTO toDTO(Tag tag);
 
   List<TagResponseDTO> toDTOList(List<Tag> tags);

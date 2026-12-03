@@ -23,8 +23,8 @@ import lombok.Setter;
 @Table(name = "tags")
 public class Tag extends  BaseEntity{
 
-  @Column(name = "tag_id", nullable = false, unique = true, updatable = false)
-  private UUID tagId = UUID.randomUUID();
+  @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+  private UUID publicId = UUID.randomUUID();
 
   @ManyToMany(mappedBy = "tags")
   private Set<Card> cards = new HashSet<>();

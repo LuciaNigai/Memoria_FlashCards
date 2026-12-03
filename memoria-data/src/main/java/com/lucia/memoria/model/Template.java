@@ -25,8 +25,8 @@ import lombok.Setter;
 @Table(name = "templates")
 public class Template extends BaseEntity{
 
-  @Column(name = "template_id", nullable = false, unique = true, updatable = false)
-  private UUID templateId = UUID.randomUUID();
+  @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+  private UUID publicId = UUID.randomUUID();
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "user_id", referencedColumnName = "id")

@@ -44,7 +44,7 @@ class CardValidatorTest {
 
     doReturn(Collections.emptyList())
         .when(cardRepository)
-        .findCardIdsByFieldRoleAndContent(FieldRole.FRONT, fieldRequestDTO.getContent());
+        .findPublicIdsByFieldRoleAndContent(FieldRole.FRONT, fieldRequestDTO.getContent());
 
     assertDoesNotThrow(() ->
         cardValidator.validateDuplicates(fieldRequestDTO, saveDuplicateFlag, null,
@@ -59,7 +59,7 @@ class CardValidatorTest {
 
     doReturn(List.of(UUID.randomUUID()))
         .when(cardRepository)
-        .findCardIdsByFieldRoleAndContent(FieldRole.FRONT, fieldRequestDTO.getContent());
+        .findPublicIdsByFieldRoleAndContent(FieldRole.FRONT, fieldRequestDTO.getContent());
 
     assertDoesNotThrow(() ->
         cardValidator.validateDuplicates(fieldRequestDTO, true, null, FieldRole.FRONT));
@@ -73,7 +73,7 @@ class CardValidatorTest {
 
     doReturn(List.of(UUID.randomUUID()))
         .when(cardRepository)
-        .findCardIdsByFieldRoleAndContent(FieldRole.FRONT, fieldRequestDTO.getContent());
+        .findPublicIdsByFieldRoleAndContent(FieldRole.FRONT, fieldRequestDTO.getContent());
 
     assertThrows(DuplicateException.class,
         () -> cardValidator.validateDuplicates(fieldRequestDTO, false, null, FieldRole.FRONT));

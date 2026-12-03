@@ -20,8 +20,8 @@ import lombok.Setter;
 @Table(name = "fields")
 public class Field extends BaseEntity{
 
-  @Column(name = "field_id", nullable = false, unique = true, updatable = false)
-  private UUID fieldId = UUID.randomUUID();
+  @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+  private UUID publicId = UUID.randomUUID();
 
   private String content;
 
@@ -36,7 +36,7 @@ public class Field extends BaseEntity{
   // Static Factory Method
   public static Field createNew(Card card, TemplateField templateField, String content) {
     Field field = new Field();
-    field.setFieldId(UUID.randomUUID());
+    field.setPublicId(UUID.randomUUID());
     field.setCard(card);
     field.setTemplateField(templateField);
     field.updateContent(content);

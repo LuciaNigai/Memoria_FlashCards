@@ -21,21 +21,21 @@ public interface CardRepository extends JpaRepository<Card, Long> {
   @Query("SELECT c FROM Card c " +
       "LEFT JOIN FETCH c.fields f " +
       "LEFT JOIN FETCH f.templateField tf " +
-      "WHERE c.cardId = :cardId")
-  Optional<Card> findByCardIdWithFieldsAndFieldTemplates(@Param("cardId") UUID cardId);
+      "WHERE c.publicId = :publicId")
+  Optional<Card> findByPublicIdWithFieldsAndFieldTemplates(@Param("publicId") UUID publicId);
 
-  @Query("SELECT c.cardId FROM Card c " +
+  @Query("SELECT c.publicId FROM Card c " +
       "JOIN c.fields f " +
       "JOIN f.templateField tf " +
       "WHERE tf.fieldRole = :fieldRole AND LOWER(f.content) = LOWER(:content)")
-  List<UUID> findCardIdsByFieldRoleAndContent(
+  List<UUID> findPublicIdsByFieldRoleAndContent(
       @Param("fieldRole") FieldRole fieldRole,
       @Param("content") String content
   );
 
-  Optional<Card> findByCardId(UUID cardId);
+  Optional<Card> findByPublicId(UUID publicId);
 
-  long countByTemplateTemplateId(UUID templateId);
+  long countByTemplatePublicId(UUID templatePublicId);
   @Query("""
     SELECT COUNT(c.id) FROM Card c
     JOIN c.deck d

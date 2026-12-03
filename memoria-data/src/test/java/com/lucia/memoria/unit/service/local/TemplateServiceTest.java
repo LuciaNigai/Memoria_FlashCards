@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.argThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -23,6 +22,7 @@ import com.lucia.memoria.model.TemplateField;
 import com.lucia.memoria.model.User;
 import com.lucia.memoria.repository.CardRepository;
 import com.lucia.memoria.repository.TemplateRepository;
+import com.lucia.memoria.repository.UserRepository;
 import com.lucia.memoria.service.local.TemplateService;
 import com.lucia.memoria.service.local.UserService;
 import java.util.ArrayList;
@@ -51,6 +51,9 @@ class TemplateServiceTest {
   private CardRepository cardRepository;
 
   @Mock
+  private UserRepository userRepository;
+
+  @Mock
   private TemplateFieldMapper templateFieldMapper;
 
   @Mock
@@ -73,11 +76,11 @@ class TemplateServiceTest {
   void setUp() {
     userId = UUID.randomUUID();
     user = new User();
-    user.setUserId(userId);
+    user.setPublicId(userId);
 
     templateId = UUID.randomUUID();
     template = new Template();
-    template.setTemplateId(templateId);
+    template.setPublicId(templateId);
     template.setName("Standard Vocabulary");
     template.setOwner(user);
 
@@ -104,12 +107,12 @@ class TemplateServiceTest {
     TemplateField fieldEntity = new TemplateField();
     fieldEntity.setName("Word");
 
-    when(userService.getUserEntityById(userId)).thenReturn(user);
     when(templateRepository.findByNameAndOwner("Standard Vocabulary", user))
         .thenReturn(Optional.empty());
     when(templateFieldMapper.toEntity(any(TemplateFieldRequestDTO.class))).thenReturn(fieldEntity);
     when(templateRepository.save(any(Template.class))).thenReturn(template);
     when(templateMapper.toDTO(any(Template.class))).thenReturn(templateResponseDTO);
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.ofNullable(user));
 
     // Act
     TemplateResponseDTO result = templateService.createTemplate(templateRequestDTO);
@@ -125,9 +128,9 @@ class TemplateServiceTest {
   @DisplayName("Should throw IllegalArgumentException when creating a template with an existing name for the user")
   void createTemplate_duplicateName_throwsIllegalArgumentException() {
     // Arrange
-    when(userService.getUserEntityById(userId)).thenReturn(user);
     when(templateRepository.findByNameAndOwner(templateResponseDTO.getName(), user))
         .thenReturn(Optional.of(template));
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.ofNullable(user));
 
     // Act & Assert
     assertThrows(IllegalArgumentException.class, () -> templateService.createTemplate(
@@ -140,7 +143,7 @@ class TemplateServiceTest {
   @DisplayName("Should successfully retrieve a template by ID")
   void getTemplateById_success() {
     // Arrange
-    when(templateRepository.findByTemplateId(templateId)).thenReturn(Optional.of(template));
+    when(templateRepository.findByPublicId(templateId)).thenReturn(Optional.of(template));
     when(templateMapper.toDTO(template)).thenReturn(templateResponseDTO);
 
     // Act
@@ -148,14 +151,14 @@ class TemplateServiceTest {
 
     // Assert
     assertNotNull(result);
-    verify(templateRepository).findByTemplateId(templateId);
+    verify(templateRepository).findByPublicId(templateId);
   }
 
   @Test
   @DisplayName("Should throw NotFoundException when template ID is not found")
   void getTemplateById_notFound_throwsNotFoundException() {
     // Arrange
-    when(templateRepository.findByTemplateId(templateId)).thenReturn(Optional.empty());
+    when(templateRepository.findByPublicId(templateId)).thenReturn(Optional.empty());
 
     // Act & Assert
     assertThrows(NotFoundException.class, () -> templateService.getTemplateById(templateId));
@@ -165,9 +168,9 @@ class TemplateServiceTest {
   @DisplayName("Should successfully delete a template when it is not in use")
   void deleteTemplate_success() {
     // Arrange
-    when(templateRepository.findTemplateByTemplateIdWithFields(templateId))
+    when(templateRepository.findTemplateByPublicIdWithFields(templateId))
         .thenReturn(Optional.of(template));
-    when(cardRepository.countByTemplateTemplateId(templateId)).thenReturn(0L);
+    when(cardRepository.countByTemplatePublicId(templateId)).thenReturn(0L);
 
     // Act
     templateService.deleteTemplate(templateId);
@@ -180,7 +183,7 @@ class TemplateServiceTest {
   @DisplayName("Should throw ConflictWithDataException when deleting a template that is in use by cards")
   void deleteTemplate_inUseByCards_throwsConflictWithDataException() {
     // Arrange
-    when(cardRepository.countByTemplateTemplateId(templateId)).thenReturn(1L);
+    when(cardRepository.countByTemplatePublicId(templateId)).thenReturn(1L);
 
     // Act & Assert
     assertThrows(ConflictWithDataException.class, () -> templateService.deleteTemplate(templateId));
@@ -192,7 +195,7 @@ class TemplateServiceTest {
   @DisplayName("Should successfully retrieve all templates for a user")
   void getTemplatesByUserId_success() {
     // Arrange
-    when(userService.getUserEntityById(userId)).thenReturn(user);
+    when(userRepository.findByPublicId(userId)).thenReturn(Optional.ofNullable(user));
     when(templateRepository.findAllByOwner(user)).thenReturn(List.of(template));
     when(templateMapper.toDTOList(any())).thenReturn(List.of(templateResponseDTO));
 

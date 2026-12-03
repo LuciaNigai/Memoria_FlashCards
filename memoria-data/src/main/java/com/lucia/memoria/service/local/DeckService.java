@@ -133,7 +133,7 @@ public class DeckService {
 
     // Compute and validate the parent's new path
     String newPath = Deck.computePath(deck.getParentDeck(), trimmedName);
-    validateUniquePath(newPath, deck.getUser(), deck.getDeckId());
+    validateUniquePath(newPath, deck.getUser(), deck.getPublicId());
 
     // Update the deck parent itself
     deck.setName(trimmedName);
@@ -146,7 +146,7 @@ public class DeckService {
   }
 
   private User findUserOrThrow(UUID userId) {
-    return userRepository.findByUserId(userId)
+    return userRepository.findByPublicId(userId)
         .orElseThrow(() -> new IllegalArgumentException("User not found"));
   }
 
@@ -163,7 +163,7 @@ public class DeckService {
 
   private void validateUniquePath(String path, User user, UUID currentId) {
     deckRepository.findByPathAndUser(path, user)
-        .filter(d -> !d.getDeckId().equals(currentId))
+        .filter(d -> !d.getPublicId().equals(currentId))
         .ifPresent(d -> {
           throw new ConflictWithDataException("Path already exists: " + path);
         });
@@ -182,7 +182,7 @@ public class DeckService {
   // This is the "Source of Truth" for finding a deck.
   // Internal methods call this to avoid the "this" proxy warning.
   Deck findDeckOrThrow(UUID deckId) {
-    return deckRepository.findByDeckId(deckId)
+    return deckRepository.findByPublicId(deckId)
         .orElseThrow(() -> new NotFoundException("Deck not found."));
   }
 

@@ -34,8 +34,8 @@ import lombok.Setter;
 @Table(name = "cards")
 public class Card extends BaseEntity{
 
-  @Column(name = "card_id", nullable = false, unique = true, updatable = false)
-  private UUID cardId = UUID.randomUUID();
+  @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+  private UUID publicId = UUID.randomUUID();
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "deck_id", referencedColumnName = "id", nullable = false)
@@ -58,7 +58,7 @@ public class Card extends BaseEntity{
   private Set<Tag> tags = new HashSet<>();
 
   public Card(Deck deck, Template template) {
-    this.cardId = UUID.randomUUID();
+    this.publicId = UUID.randomUUID();
     this.deck = deck;
     this.template = template;
   }
@@ -82,7 +82,7 @@ public class Card extends BaseEntity{
     // 1. Create a lookup map of current fields for easy access
     Map<UUID, Field> existingFields = this.fields.stream()
         .filter(f -> f.getTemplateField() != null)
-        .collect(Collectors.toMap(f -> f.getTemplateField().getTemplateFieldId(), f-> f));
+        .collect(Collectors.toMap(f -> f.getTemplateField().getPublicId(), f-> f));
 
     for (FieldRequestDTO dto : dtos) {
       UUID templateId = dto.getTemplateFieldId();
@@ -104,7 +104,7 @@ public class Card extends BaseEntity{
   public Optional<Field> getFieldByTemplateId(UUID templateFieldId) {
     return this.fields.stream()
         .filter(f -> f.getTemplateField() != null)
-        .filter(f -> f.getTemplateField().getTemplateFieldId().equals(templateFieldId))
+        .filter(f -> f.getTemplateField().getPublicId().equals(templateFieldId))
         .findFirst();
   }
 }

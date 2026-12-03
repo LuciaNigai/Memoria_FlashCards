@@ -29,29 +29,29 @@ public class UserService {
   @Transactional
   public UserDTO createUser(UserDTO userDTO) {
     User user = userMapper.toEntity(userDTO);
-    user.setUserId(UUID.randomUUID());
+    user.setPublicId(UUID.randomUUID());
 
     User savedUser = userRepository.save(user);
 
     // 1. Create Default Deck
-    createDefaultDeck(savedUser.getUserId());
+    createDefaultDeck(savedUser.getPublicId());
 
     // 2. Create Default Template with 4 fields
-    createDefaultTemplate(savedUser.getUserId());
+    createDefaultTemplate(savedUser.getPublicId());
 
     return userMapper.toDTO(savedUser);
   }
 
   @Transactional(readOnly = true)
   public UserDTO getUserById(UUID userId) {
-    User user = userRepository.findByUserId(userId)
+    User user = userRepository.findByPublicId(userId)
         .orElseThrow(() -> new IllegalArgumentException("User not found"));
     return userMapper.toDTO(user);
   }
 
   @Transactional(readOnly = true)
   public User getUserEntityById(UUID userId) {
-    return userRepository.findByUserId(userId)
+    return userRepository.findByPublicId(userId)
         .orElseThrow(() -> new IllegalArgumentException("User not found"));
   }
 
@@ -64,7 +64,7 @@ public class UserService {
 
   // TODO: when I will move to extracting user from JWT will have to handle deck deletion manually
   public void deleteUser(UUID userId, boolean force) {
-    User user = userRepository.findByUserId(userId)
+    User user = userRepository.findByPublicId(userId)
         .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
     if (!force && deckRepository.existsByUser(user)) {

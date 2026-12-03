@@ -22,7 +22,7 @@ public class CardValidator {
       FieldRequestDTO minimalDTO, boolean saveDuplicate, UUID currentCardId, FieldRole fieldRole) {
     String sanitizedContent = minimalDTO.getContent() != null ? minimalDTO.getContent().trim() : "";
 
-    List<UUID> duplicateIds = cardRepository.findCardIdsByFieldRoleAndContent(fieldRole, sanitizedContent)
+    List<UUID> duplicateIds = cardRepository.findPublicIdsByFieldRoleAndContent(fieldRole, sanitizedContent)
         .stream()
         .filter(id -> !id.equals(currentCardId))
         .toList();

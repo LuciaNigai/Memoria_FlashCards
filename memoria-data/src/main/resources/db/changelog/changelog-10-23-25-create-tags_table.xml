@@ -18,7 +18,7 @@
       <column name="id" type="BIGINT" autoIncrement="true">
         <constraints primaryKey="true" nullable="false"/>
       </column>
-      <column name="tag_id" type="uuid">
+      <column name="public_id" type="uuid">
         <constraints nullable="false" unique="true"/>
       </column>
       <column name="name" type="VARCHAR(200)">
@@ -51,12 +51,12 @@
       columnNames="name, user_id"
       constraintName="uq_name_user"/>
 
-    <createIndex tableName="tags" indexName="idx_tag_id">
-      <column name="tag_id"/>
+    <createIndex tableName="tags" indexName="idx_tag_public_id">
+      <column name="public_id"/>
     </createIndex>
 
     <rollback>
-      <dropIndex tableName="tags" indexName="idx_tag_id"/>
+      <dropIndex tableName="tags" indexName="idx_tag_public_id"/>
       <dropTable tableName="tags"/>
     </rollback>
   </changeSet>

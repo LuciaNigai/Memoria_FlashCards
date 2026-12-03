@@ -23,7 +23,7 @@
       <column name="id" type="BIGINT" autoIncrement="true">
         <constraints primaryKey="true" nullable="false"/>
       </column>
-      <column name="template_field_id" type="uuid">
+      <column name="public_id" type="uuid">
         <constraints nullable="false" unique="true"/>
       </column>
       <column name="name" type="VARCHAR(200)">
@@ -52,12 +52,12 @@
       referencedColumnNames="id"
       onDelete="CASCADE"/>
 
-    <createIndex tableName="template_fields" indexName="idx_template_field_id">
-      <column name="template_field_id"/>
+    <createIndex tableName="template_fields" indexName="idx_template_field_public_id">
+      <column name="public_id"/>
     </createIndex>
 
     <rollback>
-      <dropIndex tableName="template_fields" indexName="idx_template_field_id"/>
+      <dropIndex tableName="template_fields" indexName="idx_template_field_public_id"/>
       <dropTable tableName="template_field_options"/>
       <dropTable tableName="template_fields"/>
     </rollback>

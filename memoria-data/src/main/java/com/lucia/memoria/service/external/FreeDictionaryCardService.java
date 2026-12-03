@@ -46,7 +46,7 @@ public class FreeDictionaryCardService {
     Deck defaultDeck = deckService.getDeckByName(defaultDeckName);
 
     List<TemplateField> templateFields = template.getFields();
-    UUID deckId = defaultDeck != null ? defaultDeck.getDeckId() : null;
+    UUID deckId = defaultDeck != null ? defaultDeck.getPublicId() : null;
 
     // Step 2: Make the reactive WebClient API call
     return freeDictionaryAPIService.callExternalApi(word)
@@ -60,6 +60,7 @@ public class FreeDictionaryCardService {
 
   /**
    * Transforms a single API dictionary response into multiple cards grouped by part of speech.
+   * Generates a separate card for every definition found within each part of speech group.
    */
   private List<CardRequestDTO> constructCardDTOs(
       ResponseDTO resp,
@@ -75,7 +76,7 @@ public class FreeDictionaryCardService {
         .collect(Collectors.toMap(
             MeaningDTO::partOfSpeech,
             m -> m.definitions() != null ? m.definitions() : Collections.emptyList(),
-            // Merge function: If the API returns multiple entries for the same part of speech, combine their definitions
+            // Merge function: Combine definitions if multiple entries exist for the same part of speech
             (existingList, newList) -> {
               List<DefinitionDTO> merged = new ArrayList<>(existingList);
               merged.addAll(newList);
@@ -83,16 +84,20 @@ public class FreeDictionaryCardService {
             }
         ));
 
-    // Step 3: Build one card DTO per unique part of speech group
+    // Step 3: Stream over each POS group and flatMap over ALL definitions to generate individual cards
     return wordsByPos.entrySet().stream()
-        .map(entry -> constructCardDTO(resp, template, deckId, templateFields, entry.getKey(),
-            entry.getValue()))
+        .flatMap(entry -> {
+          String partOfSpeech = entry.getKey();
+          List<DefinitionDTO> definitions = entry.getValue();
+
+          return definitions.stream()
+              .map(def -> constructCardDTO(resp, template, deckId, templateFields, partOfSpeech, def));
+        })
         .toList();
   }
 
   /**
-   * Constructs a single CardRequestDTO for a specific part of speech, matching content to each
-   * template field.
+   * Constructs a single CardRequestDTO for a specific definition and part of speech pair.
    */
   private static CardRequestDTO constructCardDTO(
       ResponseDTO resp,
@@ -100,16 +105,15 @@ public class FreeDictionaryCardService {
       UUID deckId,
       List<TemplateField> templateFields,
       String partOfSpeech,
-      List<DefinitionDTO> definitions
+      DefinitionDTO definition
   ) {
-    // Step 1: Extract the primary (top-ranked) definition and example from the list
-    DefinitionDTO primaryDef =
-        (definitions != null && !definitions.isEmpty()) ? definitions.getFirst() : null;
-    String definitionText =
-        (primaryDef != null && primaryDef.definition() != null) ? primaryDef.definition().trim()
-            : "";
-    String exampleText =
-        (primaryDef != null && primaryDef.example() != null) ? primaryDef.example().trim() : "";
+    // Step 1: Extract definition text and optional example for this specific definition
+    String definitionText = (definition != null && definition.definition() != null)
+        ? definition.definition().trim()
+        : "";
+    String exampleText = (definition != null && definition.example() != null)
+        ? definition.example().trim()
+        : "";
 
     // Step 2: Map each field in the card template to its corresponding content string
     List<FieldRequestDTO> cardFields = templateFields.stream()
@@ -119,7 +123,7 @@ public class FreeDictionaryCardService {
               fieldTemplate.getName() != null ? fieldTemplate.getName().toLowerCase() : "";
 
           TemplateFieldRequestDTO templateFieldDTO = new TemplateFieldRequestDTO(
-              fieldTemplate.getTemplateFieldId(),
+              fieldTemplate.getPublicId(),
               fieldTemplate.getName(),
               role
           );
@@ -131,8 +135,8 @@ public class FreeDictionaryCardService {
         })
         .toList();
 
-    // Step 3: Return the assembled card request DTO linked to its template ID
-    return new CardRequestDTO(null, deckId, template.getTemplateId(), cardFields);
+    // Step 3: Return the assembled card request DTO linked to its deck and template IDs
+    return new CardRequestDTO(null, deckId, template.getPublicId(), cardFields);
   }
 
   /**
@@ -147,8 +151,7 @@ public class FreeDictionaryCardService {
       String exampleText
   ) {
     // Strategy 1: Priority routing by Field Name (allows fine-grained field matching)
-    if (fieldName.contains("transcription") || fieldName.contains("phonetic") || fieldName.contains(
-        "pronunciation")) {
+    if (fieldName.contains("transcription") || fieldName.contains("phonetic") || fieldName.contains("pronunciation")) {
       return resp.phonetic() != null ? resp.phonetic() : "";
     }
     if (fieldName.contains("example")) {

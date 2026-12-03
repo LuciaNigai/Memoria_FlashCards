@@ -23,8 +23,8 @@ import lombok.Setter;
 @Table(name = "template_fields")
 public class TemplateField extends BaseEntity{
 
-    @Column(name = "template_field_id", nullable = false, unique = true, updatable = false)
-    private UUID templateFieldId = UUID.randomUUID();
+    @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+    private UUID publicId = UUID.randomUUID();
 
     private String name;
 
